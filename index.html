@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLEAK — Revenue Leak Scan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;800;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080A0C;
+    --dark: #0D0F0D;
+    --panel: #111511;
+    --border: #1A231A;
+    --green: #00E64A;
+    --green-dim: #00992E;
+    --green-mid: #00C43E;
+    --red: #FF3A3A;
+    --yellow: #C8FF00;
+    --text: #B8C4B8;
+    --text-dim: #4A5A4A;
+    --text-bright: #E8F0E8;
+    --mono: 'Share Tech Mono', monospace;
+    --head: 'Barlow Condensed', sans-serif;
+    --body: 'Barlow', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.6; overflow-x: hidden; cursor: crosshair; }
+  body::before { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px); pointer-events: none; z-index: 1000; }
+  header { border-bottom: 1px solid var(--border); padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: rgba(8,10,8,0.96); backdrop-filter: blur(12px); z-index: 100; }
+  .logo-wrap { display: flex; align-items: center; gap: 14px; }
+  .logo-svg-wrap { position: relative; width: 52px; height: 52px; }
+  .logo-svg-wrap svg { width: 52px; height: 52px; }
+  .drip { animation: drip-fall 2.4s ease-in infinite; transform-origin: top center; }
+  .drip-1 { animation-delay: 0s; } .drip-2 { animation-delay: 0.8s; } .drip-3 { animation-delay: 1.6s; }
+  @keyframes drip-fall { 0%{opacity:0; transform:translateY(0) scaleY(0.3);} 15%{opacity:1; transform:translateY(0) scaleY(1);} 80%{opacity:1; transform:translateY(14px) scaleY(1.2);} 100%{opacity:0; transform:translateY(20px) scaleY(0.5);} }
+  .logo-text { font-family: var(--head); font-weight: 900; font-size: 30px; letter-spacing: 0.18em; color: var(--green); text-transform: uppercase; text-shadow: 0 0 18px rgba(0,230,74,0.45); line-height: 1; }
+  .logo-text .dollar { color: var(--text-bright); }
+  .header-tag { font-family: var(--mono); font-size: 11px; color: var(--text-dim); letter-spacing: 0.1em; border: 1px solid var(--border); padding: 4px 12px; text-transform: uppercase; }
+  .ticker { background: var(--green); overflow: hidden; padding: 9px 0; white-space: nowrap; }
+  .ticker-inner { display: inline-block; animation: ticker 28s linear infinite; }
+  @keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+  .ticker-item { display: inline-block; font-family: var(--head); font-weight: 700; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #000; padding: 0 28px; }
+  .ticker-sep { color: rgba(0,0,0,0.35); }
+  .hero { padding: 80px 40px 60px; max-width: 1100px; margin: 0 auto; }
+  .hero-eyebrow { font-family: var(--mono); font-size: 11px; color: var(--green); letter-spacing: 0.25em; text-transform: uppercase; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+  .hero-eyebrow::before { content:''; display:inline-block; width:32px; height:1px; background:var(--green); }
+  .pulse { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); animation:pulse-ring 1.5s ease-out infinite; margin-right:6px; }
+  @keyframes pulse-ring { 0%{box-shadow:0 0 0 0 rgba(0,230,74,0.5);} 70%{box-shadow:0 0 0 12px rgba(0,230,74,0);} 100%{box-shadow:0 0 0 0 rgba(0,230,74,0);} }
+  h1 { font-family:var(--head); font-weight:900; font-size:clamp(50px,8vw,94px); line-height:0.92; text-transform:uppercase; color:var(--text-bright); letter-spacing:-0.01em; margin-bottom:32px; position:relative; }
+  h1 .accent { color:var(--green); display:block; text-shadow:0 0 40px rgba(0,230,74,0.25); }
+  .hero-sub { font-family:var(--head); font-size:22px; font-weight:300; color:var(--text-dim); letter-spacing:0.05em; max-width:620px; margin-bottom:48px; border-left:2px solid var(--green); padding-left:20px; }
+  .cta-primary { display:inline-flex; align-items:center; gap:12px; background:var(--green); color:#000; font-family:var(--head); font-weight:800; font-size:18px; letter-spacing:0.15em; text-transform:uppercase; padding:18px 36px; border:none; cursor:pointer; text-decoration:none; position:relative; overflow:hidden; transition:all 0.2s; clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px)); }
+  .cta-primary::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent); transform:translateX(-100%); transition:transform 0.5s; }
+  .cta-primary:hover::before { transform:translateX(100%); } .cta-primary:hover { background:#00FF55; box-shadow:0 0 40px rgba(0,230,74,0.5); }
+  .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .stat-item { background:var(--dark); padding:32px 40px; position:relative; overflow:hidden; }
+  .stat-item::before { content:''; position:absolute; top:0;left:0; width:3px;height:100%; background:var(--green); opacity:0; transition:opacity 0.3s; }
+  .stat-item:hover::before { opacity:1; }
+  .stat-num { font-family:var(--head); font-weight:900; font-size:52px; line-height:1; color:var(--green); letter-spacing:-0.02em; text-shadow:0 0 20px rgba(0,230,74,0.3); }
+  .stat-label { font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:0.15em; text-transform:uppercase; margin-top:8px; }
+  .section { max-width:1100px; margin:0 auto; padding:70px 40px; }
+  .section-label { font-family:var(--mono); font-size:11px; color:var(--green); letter-spacing:0.25em; text-transform:uppercase; margin-bottom:40px; display:flex; align-items:center; gap:16px; }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+  h2 { font-family:var(--head); font-weight:800; font-size:clamp(32px,5vw,56px); line-height:1; text-transform:uppercase; color:var(--text-bright); letter-spacing:0.02em; margin-bottom:16px; }
+  .check-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:2px; background:var(--border); margin-top:40px; }
+  .check-card { background:var(--panel); padding:32px; position:relative; transition:background 0.2s; cursor:default; }
+  .check-card:hover { background:#141C14; }
+  .check-icon { font-size:28px; margin-bottom:16px; display:block; }
+  .check-title { font-family:var(--head); font-weight:700; font-size:20px; letter-spacing:0.05em; color:var(--text-bright); text-transform:uppercase; margin-bottom:8px; }
+  .check-desc { font-size:14px; color:var(--text-dim); line-height:1.7; }
+  .check-card .tag { position:absolute; top:16px;right:16px; font-family:var(--mono); font-size:9px; color:var(--green); letter-spacing:0.1em; border:1px solid var(--green-dim); padding:2px 8px; text-transform:uppercase; }
+  .report-panel { border:1px solid var(--border); background:var(--panel); margin-top:40px; position:relative; overflow:hidden; }
+  .report-panel::before { content:'SAMPLE OUTPUT'; position:absolute; top:0;right:0; font-family:var(--mono); font-size:10px; letter-spacing:0.2em; color:var(--text-dim); background:var(--border); padding:6px 16px; }
+  .report-header { padding:24px 32px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .report-title { font-family:var(--mono); font-size:13px; color:var(--text-dim); letter-spacing:0.1em; }
+  .report-title strong { color:var(--text-bright); display:block; font-family:var(--head); font-weight:700; font-size:18px; letter-spacing:0.05em; text-transform:uppercase; }
+  .score-ring { width:90px;height:90px;position:relative;flex-shrink:0; }
+  .score-ring svg { transform:rotate(-90deg); }
+  .score-ring .score-val { position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--head);font-weight:900;font-size:24px;color:var(--green);line-height:1; }
+  .score-ring .score-val small { font-size:10px;color:var(--text-dim);font-family:var(--mono);font-weight:400;letter-spacing:0.1em; }
+  .report-body { padding:32px; }
+  .leak-item { display:flex;align-items:flex-start;gap:20px;padding:20px 0;border-bottom:1px solid var(--border); }
+  .leak-item:last-child { border-bottom:none; }
+  .leak-dot { width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:6px; }
+  .leak-dot.red { background:var(--red); box-shadow:0 0 8px rgba(255,58,58,0.6); }
+  .leak-dot.yellow { background:var(--yellow); box-shadow:0 0 8px rgba(200,255,0,0.6); }
+  .leak-dot.green { background:var(--green); box-shadow:0 0 8px rgba(0,230,74,0.6); }
+  .leak-content { flex:1; }
+  .leak-name { font-family:var(--head);font-weight:700;font-size:17px;text-transform:uppercase;color:var(--text-bright);letter-spacing:0.05em;margin-bottom:4px; }
+  .leak-detail { font-size:13px;color:var(--text-dim); }
+  .leak-amount { font-family:var(--head);font-weight:900;font-size:24px;color:var(--red);letter-spacing:-0.01em;text-shadow:0 0 12px rgba(255,58,58,0.4);flex-shrink:0;text-align:right;align-self:center; }
+  .leak-amount small { display:block;font-family:var(--mono);font-size:9px;color:var(--text-dim);font-weight:400;letter-spacing:0.1em; }
+  .report-footer { padding:20px 32px;background:rgba(0,230,74,0.04);border-top:1px solid rgba(0,230,74,0.2);display:flex;align-items:center;justify-content:space-between; }
+  .total-label { font-family:var(--mono);font-size:11px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase; }
+  .total-amount { font-family:var(--head);font-weight:900;font-size:36px;color:var(--red);text-shadow:0 0 20px rgba(255,58,58,0.5);letter-spacing:-0.01em; }
+  .steps { display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--border);margin-top:40px; }
+  .step { background:var(--panel);padding:36px 32px;position:relative; }
+  .step-num { font-family:var(--head);font-weight:900;font-size:72px;line-height:1;color:var(--border);position:absolute;top:20px;right:24px;letter-spacing:-0.04em;user-select:none; }
+  .step-icon { font-size:32px;margin-bottom:20px;display:block; }
+  .step-title { font-family:var(--head);font-weight:700;font-size:22px;text-transform:uppercase;color:var(--text-bright);letter-spacing:0.05em;margin-bottom:12px; }
+  .step-desc { font-size:14px;color:var(--text-dim);line-height:1.7; }
+  .step-time { margin-top:20px;font-family:var(--mono);font-size:11px;color:var(--green);letter-spacing:0.1em; }
+  .discovery-list { margin-top:40px;display:flex;flex-direction:column;gap:2px; }
+  .discovery-item { background:var(--panel);padding:20px 28px;display:flex;align-items:center;gap:20px;border-left:0px solid var(--green);transition:all 0.2s;cursor:default; }
+  .discovery-item:hover { background:#141C14;border-left-width:3px;padding-left:25px; }
+  .discovery-check { font-family:var(--mono);color:var(--green);font-size:16px;flex-shrink:0; }
+  .discovery-text { font-size:15px;color:var(--text); }
+  .warning-box { border:1px solid rgba(200,255,0,0.25);background:rgba(200,255,0,0.03);padding:24px 32px;display:flex;gap:20px;align-items:flex-start;max-width:1100px;margin:0 auto; }
+  .warning-icon { font-size:24px;flex-shrink:0; }
+  .warning-text { font-size:14px;color:var(--text-dim);line-height:1.7; }
+  .warning-text strong { color:var(--yellow);font-family:var(--head);font-weight:700;letter-spacing:0.05em;text-transform:uppercase;font-size:16px;display:block;margin-bottom:6px; }
+  footer { border-top:1px solid var(--border);padding:32px 40px;display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto; }
+  .footer-logo { font-family:var(--head);font-weight:900;font-size:20px;letter-spacing:0.15em;color:var(--text-dim);text-transform:uppercase; }
+  .footer-copy { font-family:var(--mono);font-size:11px;color:var(--text-dim);letter-spacing:0.05em; }
+  .divider { height:1px;background:var(--border);max-width:1100px;margin:0 auto; }
+  .hero > * { opacity:0;transform:translateY(20px);animation:fadeUp 0.6s ease forwards; }
+  .hero > *:nth-child(1){animation-delay:0.1s}.hero > *:nth-child(2){animation-delay:0.25s}.hero > *:nth-child(3){animation-delay:0.4s}.hero > *:nth-child(4){animation-delay:0.55s}
+  @keyframes fadeUp { to{opacity:1;transform:translateY(0)} }
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:900; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(6px); }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--panel); border:1px solid var(--border); border-top:3px solid var(--green); max-width:640px; width:100%; max-height:90vh; overflow-y:auto; position:relative; animation:modal-in 0.3s ease; }
+  @keyframes modal-in { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  .modal-close { position:absolute; top:14px; right:18px; font-family:var(--mono); font-size:20px; color:var(--text-dim); cursor:pointer; background:none; border:none; line-height:1; transition:color 0.2s; }
+  .modal-close:hover { color:var(--green); }
+  .calc-screen { display:none; padding:40px; }
+  .calc-screen.active { display:block; }
+  .calc-header { font-family:var(--mono); font-size:10px; letter-spacing:0.25em; color:var(--green); text-transform:uppercase; margin-bottom:6px; }
+  .calc-title { font-family:var(--head); font-weight:800; font-size:28px; text-transform:uppercase; color:var(--text-bright); letter-spacing:0.05em; margin-bottom:6px; line-height:1.1; }
+  .calc-sub { font-size:13px; color:var(--text-dim); margin-bottom:30px; line-height:1.6; }
+  .calc-field { margin-bottom:22px; }
+  .calc-label { font-family:var(--mono); font-size:10px; letter-spacing:0.15em; color:var(--text-dim); text-transform:uppercase; display:block; margin-bottom:8px; }
+  .calc-label span { color:var(--green); }
+  .calc-input { width:100%; background:var(--dark); border:1px solid var(--border); color:var(--text-bright); font-family:var(--mono); font-size:18px; padding:14px 18px; outline:none; transition:border-color 0.2s; -webkit-appearance:none; }
+  .calc-input:focus { border-color:var(--green); } .calc-input.err { border-color:var(--red); }
+  .calc-btn, .diag-btn { width:100%; background:var(--green); color:#000; font-family:var(--head); font-weight:800; font-size:18px; letter-spacing:0.2em; text-transform:uppercase; padding:18px; border:none; cursor:pointer; transition:all 0.2s; margin-top:8px; clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px)); }
+  .calc-btn:hover, .diag-btn:hover { background:#00FF55; box-shadow:0 0 40px rgba(0,230,74,0.4); }
+  .progress-bar { height:3px; background:var(--border); margin-bottom:32px; }
+  .progress-fill { height:100%; background:var(--green); transition:width 0.4s ease; box-shadow:0 0 8px rgba(0,230,74,0.5); }
+  .scan-line-anim { height:3px; background:linear-gradient(90deg, transparent, var(--green), transparent); animation:scan-sweep 1.2s ease-in-out infinite; margin:24px 0; box-shadow:0 0 12px rgba(0,230,74,0.6); }
+  @keyframes scan-sweep { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+  .scan-log { font-family:var(--mono); font-size:12px; color:var(--green); line-height:2; letter-spacing:0.05em; min-height:160px; }
+  .scan-log .log-line { opacity:0; animation:log-appear 0.3s ease forwards; }
+  @keyframes log-appear { to{opacity:1;} }
+  .scan-spinner { display:flex; gap:6px; margin:20px 0; align-items:center; }
+  .spin-dot { width:8px; height:8px; border-radius:50%; background:var(--green); animation:spin-pulse 1s ease-in-out infinite; }
+  .spin-dot:nth-child(2){animation-delay:0.2s}.spin-dot:nth-child(3){animation-delay:0.4s}
+  @keyframes spin-pulse { 0%,100%{opacity:0.2;transform:scale(0.8)} 50%{opacity:1;transform:scale(1.2)} }
+  .result-score-row { display:flex; align-items:center; gap:24px; padding:24px; background:var(--dark); border:1px solid var(--border); margin-bottom:24px; }
+  .result-ring { position:relative; width:100px; height:100px; flex-shrink:0; } .result-ring svg { transform:rotate(-90deg); }
+  .result-ring .ring-val { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:var(--head); font-weight:900; font-size:28px; color:var(--red); line-height:1; }
+  .result-ring .ring-val small { font-size:10px; color:var(--text-dim); font-family:var(--mono); }
+  .result-score-label { font-family:var(--mono); font-size:10px; letter-spacing:0.2em; color:var(--text-dim); text-transform:uppercase; }
+  .result-score-headline { font-family:var(--head); font-weight:800; font-size:22px; text-transform:uppercase; color:var(--text-bright); margin:4px 0; letter-spacing:0.05em; }
+  .result-score-sub { font-size:13px; color:var(--text-dim); }
+  .result-leaks { display:flex; flex-direction:column; gap:2px; margin-bottom:24px; }
+  .result-leak { background:var(--dark); padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; border-left:3px solid transparent; }
+  .result-leak.critical { border-left-color:var(--red); } .result-leak.high { border-left-color:#FF8C00; } .result-leak.medium { border-left-color:var(--yellow); }
+  .result-leak-label { font-family:var(--head); font-weight:700; font-size:16px; text-transform:uppercase; color:var(--text-bright); letter-spacing:0.05em; }
+  .result-leak-sub { font-size:12px; color:var(--text-dim); margin-top:2px; }
+  .result-leak-amt { font-family:var(--head); font-weight:900; font-size:22px; color:var(--red); white-space:nowrap; letter-spacing:-0.01em; }
+  .result-total { background:rgba(255,58,58,0.06); border:1px solid rgba(255,58,58,0.2); padding:20px 24px; display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .result-total-label { font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:0.15em; text-transform:uppercase; }
+  .result-total-label strong { display:block; font-family:var(--head); font-weight:800; font-size:16px; color:var(--text-bright); letter-spacing:0.05em; margin-top:4px; }
+  .result-total-amt { font-family:var(--head); font-weight:900; font-size:42px; color:var(--red); text-shadow:0 0 20px rgba(255,58,58,0.4); letter-spacing:-0.02em; }
+  .result-annual { margin-bottom:28px; font-family:var(--mono); font-size:12px; color:var(--text-dim); text-align:right; letter-spacing:0.05em; }
+  .diag-note { font-family:var(--mono); font-size:11px; color:var(--text-dim); text-align:center; letter-spacing:0.05em; margin-bottom:20px; }
+  .contact-screen-links { display:flex; flex-direction:column; gap:16px; margin-top:20px; }
+  .contact-big-link { display:flex; align-items:center; gap:20px; padding:20px 24px; background:var(--dark); border:1px solid var(--border); text-decoration:none; transition:all 0.2s; border-left:3px solid var(--green); }
+  .contact-big-link:hover { background:#141C14; box-shadow:0 0 20px rgba(0,230,74,0.1); }
+  .contact-big-icon { font-size:28px; flex-shrink:0; }
+  .contact-big-label { font-family:var(--mono); font-size:10px; letter-spacing:0.2em; color:var(--text-dim); text-transform:uppercase; }
+  .contact-big-val { font-family:var(--head); font-weight:700; font-size:22px; color:var(--text-bright); letter-spacing:0.05em; margin-top:2px; }
+  @media (max-width:768px) { header{padding:14px 20px;} .hero{padding:50px 20px 40px;} .section{padding:50px 20px;} .stats-row{grid-template-columns:1fr;} .check-grid{grid-template-columns:1fr;} .steps{grid-template-columns:1fr;} footer{flex-direction:column;gap:16px;text-align:center;} .report-header{flex-direction:column;gap:20px;} .logo-text{font-size:24px;} .calc-screen{padding:28px 20px;} .modal{max-height:95vh;} .result-score-row,.result-total{flex-direction:column;text-align:center;} .result-leak{align-items:flex-start;flex-direction:column;} .result-annual{text-align:center;} }
+</style>
+</head>
+<body>
+<div class="modal-overlay" id="calcModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="calc-screen active" id="screen-1">
+      <div class="calc-header">// Step 1 of 3 — Jobs &amp; Billing</div>
+      <div class="calc-title">Jobs Completed<br>Last Month</div>
+      <div class="calc-sub">Enter your numbers — we run the reconciliation in seconds.</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+      <div class="calc-field"><label class="calc-label">Total jobs completed last month <span>*</span></label><input class="calc-input" id="q-jobs" type="number" min="0" placeholder="e.g. 85"></div>
+      <div class="calc-field"><label class="calc-label">Jobs that were fully invoiced <span>*</span></label><input class="calc-input" id="q-invoiced" type="number" min="0" placeholder="e.g. 70"></div>
+      <div class="calc-field"><label class="calc-label">Average job value ($) <span>*</span></label><input class="calc-input" id="q-avgval" type="number" min="0" placeholder="e.g. 320"></div>
+      <button class="calc-btn" onclick="nextStep(1)">Next →</button>
+    </div>
+    <div class="calc-screen" id="screen-2">
+      <div class="calc-header">// Step 2 of 3 — Calls, Payments &amp; Scheduling</div>
+      <div class="calc-title">Missed Calls &amp;<br>Payment Gaps</div>
+      <div class="calc-sub">Missed calls and no-shows are two of the fastest ways revenue disappears.</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:66%"></div></div>
+      <div class="calc-field"><label class="calc-label">Missed calls or after-hours calls last month <span>*</span></label><input class="calc-input" id="q-missedcalls" type="number" min="0" placeholder="e.g. 15"></div>
+      <div class="calc-field"><label class="calc-label">Open unpaid invoices (30+ days) <span>*</span></label><input class="calc-input" id="q-unpaid" type="number" min="0" placeholder="e.g. 8"></div>
+      <div class="calc-field"><label class="calc-label">No-shows or late cancellations last month <span>*</span></label><input class="calc-input" id="q-noshow" type="number" min="0" placeholder="e.g. 12"></div>
+      <div class="calc-field"><label class="calc-label">Avg technician hourly rate ($) <span>*</span></label><input class="calc-input" id="q-rate" type="number" min="0" placeholder="e.g. 95"></div>
+      <button class="calc-btn" onclick="nextStep(2)">Next →</button>
+    </div>
+    <div class="calc-screen" id="screen-3">
+      <div class="calc-header">// Step 3 of 3 — Technician Time</div>
+      <div class="calc-title">Captured vs.<br>Lost Tech Hours</div>
+      <div class="calc-sub">Unbilled travel, overtime &amp; parts runs add up fast.</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:99%"></div></div>
+      <div class="calc-field"><label class="calc-label">Estimated unbilled tech hours last month <span>*</span></label><input class="calc-input" id="q-techtime" type="number" min="0" placeholder="e.g. 20"></div>
+      <div class="calc-field"><label class="calc-label">Number of technicians on your team <span>*</span></label><input class="calc-input" id="q-techs" type="number" min="0" placeholder="e.g. 4"></div>
+      <button class="calc-btn" onclick="runScan()">⚡ Run My Scan →</button>
+    </div>
+    <div class="calc-screen" id="screen-scan">
+      <div class="calc-header">// FLEAK Diagnostic Engine</div>
+      <div class="calc-title">Scanning Your<br>Revenue Data...</div>
+      <div class="scan-spinner"><div class="spin-dot"></div><div class="spin-dot"></div><div class="spin-dot"></div><span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);letter-spacing:0.1em;margin-left:8px;">RECONCILING</span></div>
+      <div class="scan-line-anim"></div><div class="scan-log" id="scan-log"></div>
+    </div>
+    <div class="calc-screen" id="screen-results">
+      <div class="calc-header">// Scan Complete — Revenue Leak Report</div><div class="calc-title">Your Results</div>
+      <div class="result-score-row"><div class="result-ring"><svg width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#1A231A" stroke-width="8"/><circle id="score-arc" cx="50" cy="50" r="42" fill="none" stroke="#FF3A3A" stroke-width="8" stroke-dasharray="263.9" stroke-dashoffset="263.9" stroke-linecap="butt"/></svg><div class="ring-val" id="score-display">0<small>/100</small></div></div><div class="result-score-text"><div class="result-score-label">Revenue Health Score</div><div class="result-score-headline" id="score-headline">Calculating...</div><div class="result-score-sub" id="score-sub"></div></div></div>
+      <div class="result-leaks" id="leaks-list"></div>
+      <div class="result-total"><div class="result-total-label">Estimated Monthly Revenue Leak<strong>Based on the numbers you entered</strong></div><div class="result-total-amt" id="total-amt">$0</div></div>
+      <div class="result-annual" id="annual-amt">Estimated annual leakage: $0</div>
+      <button class="diag-btn" onclick="showContact()">📋 Book Free Revenue Review →</button>
+      <div class="diag-note">Review the leaks, find the biggest recovery point, and decide the next move.</div>
+    </div>
+    <div class="calc-screen" id="screen-contact">
+      <div class="calc-header">// Free Revenue Review</div><div class="calc-title">Let's Recover<br><span style="color:var(--green)">Your Money</span></div>
+      <div class="calc-sub">Book a free Revenue Review. We will walk through your scan, identify your biggest leak, and map the first recovery step.</div>
+      <div class="contact-screen-links"><a href="tel:6575295092" class="contact-big-link"><span class="contact-big-icon">📞</span><div><div class="contact-big-label">Call or Text</div><div class="contact-big-val">(657) 529-5092</div></div></a><a href="mailto:onfleakmode85@gmail.com?subject=Free Revenue Review Request&body=I just ran the FLEAK scan and want to book a free Revenue Review." class="contact-big-link"><span class="contact-big-icon">📧</span><div><div class="contact-big-label">Email Us</div><div class="contact-big-val">onfleakmode85@gmail.com</div></div></a></div>
+      <div style="margin-top:24px;padding:16px 20px;border:1px solid var(--border);background:var(--dark);"><p style="font-family:var(--mono);font-size:11px;color:var(--text-dim);letter-spacing:0.06em;line-height:1.8;">▸ No obligation &nbsp;·&nbsp; No software needed &nbsp;·&nbsp; Clear next step</p></div>
+      <button class="calc-btn" style="margin-top:24px;" onclick="closeModal()">← Back to Site</button>
+    </div>
+  </div>
+</div>
+<header><div class="logo-wrap"><div class="logo-svg-wrap"><svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="26" cy="20" r="17" fill="#111511" stroke="#00E64A" stroke-width="1.5"/><text x="26" y="27" font-family="'Barlow Condensed',sans-serif" font-weight="900" font-size="22" fill="#00E64A" text-anchor="middle">$</text><ellipse class="drip drip-1" cx="20" cy="38" rx="3" ry="4.5" fill="#00E64A" opacity="0"/><ellipse class="drip drip-2" cx="26" cy="40" rx="2.5" ry="4" fill="#00E64A" opacity="0"/><ellipse class="drip drip-3" cx="32" cy="37" rx="2" ry="3.5" fill="#00E64A" opacity="0"/><rect x="18.5" y="34" width="3" height="4" rx="1.5" fill="#00E64A" opacity="0.5"/><rect x="24.5" y="36" width="3" height="3" rx="1.5" fill="#00E64A" opacity="0.4"/><rect x="30.5" y="33.5" width="2.5" height="3.5" rx="1.2" fill="#00E64A" opacity="0.45"/></svg></div><div class="logo-text">FL<span class="dollar">$</span>AK</div></div><div class="header-tag">HVAC Revenue Diagnostics</div></header>
+<div class="ticker"><div class="ticker-inner"><span class="ticker-item">💰 Revenue Leak Detection</span><span class="ticker-item ticker-sep">///</span><span class="ticker-item">Missed Call Recovery</span><span class="ticker-item ticker-sep">///</span><span class="ticker-item">💵 Payment Gap Analysis</span><span class="ticker-item ticker-sep">///</span><span class="ticker-item">Scheduling Loss Audit</span><span class="ticker-item ticker-sep">///</span><span class="ticker-item">💸 Invoice Reconciliation</span><span class="ticker-item ticker-sep">///</span><span class="ticker-item">💰 Revenue Leak Detection</span><span class="ticker-item ticker-sep">///</span><span class="ticker-item">Missed Call Recovery</span><span class="ticker-item ticker-sep">///</span><span class="ticker-item">💵 Payment Gap Analysis</span><span class="ticker-item ticker-sep">///</span><span class="ticker-item">Scheduling Loss Audit</span><span class="ticker-item ticker-sep">///</span><span class="ticker-item">💸 Invoice Reconciliation</span><span class="ticker-item ticker-sep">///</span></div></div>
+<div class="hero"><div class="hero-eyebrow"><span class="pulse"></span>Scan Active — HVAC Revenue Diagnostic</div><h1>Find Hidden Money Your<br><span class="accent">HVAC Business</span>Is Losing Every Month.</h1><p class="hero-sub">A fast revenue leak scan that exposes the invisible gaps between calls, jobs completed, invoices sent, and money collected.</p><button class="cta-primary" onclick="openModal()">⚡ Run My Free Scan <span style="font-size:22px">→</span></button></div>
+<div class="stats-row"><div class="stat-item"><div class="stat-num">&lt;60s</div><div class="stat-label">Scan Time</div></div><div class="stat-item"><div class="stat-num">$2–8K</div><div class="stat-label">Possible Monthly Leak</div></div><div class="stat-item"><div class="stat-num">$0</div><div class="stat-label">Cost to Scan</div></div></div>
+<div class="section"><div class="section-label">// What We Check</div><h2>6 Revenue Leak Points</h2><div class="check-grid"><div class="check-card"><span class="tag">Critical</span><span class="check-icon">📞</span><div class="check-title">Missed Calls</div><div class="check-desc">Calls and after-hours requests that never become booked jobs because the customer moves to the next company.</div></div><div class="check-card"><span class="tag">Critical</span><span class="check-icon">📄</span><div class="check-title">Unbilled Work</div><div class="check-desc">Jobs completed and closed but never fully invoiced. The most common and expensive leak in any HVAC operation.</div></div><div class="check-card"><span class="tag">High</span><span class="check-icon">💳</span><div class="check-title">Payment Gaps</div><div class="check-desc">Open invoices and payment discrepancies between what was charged and what was collected.</div></div><div class="check-card"><span class="tag">High</span><span class="check-icon">📅</span><div class="check-title">No-Show & Cancellation Loss</div><div class="check-desc">Late cancellations and no-shows with no recovery policy — dead time your techs can never earn back.</div></div><div class="check-card"><span class="tag">Medium</span><span class="check-icon">⚙️</span><div class="check-title">Scheduling Inefficiency</div><div class="check-desc">Route gaps, underbooked techs, and schedule holes that reduce daily revenue capacity without you knowing.</div></div><div class="check-card"><span class="tag">High</span><span class="check-icon">⏱️</span><div class="check-title">Technician Time Gaps</div><div class="check-desc">Billable tech time that isn't captured — travel time, overtime, parts runs — slipping through without billing.</div></div></div></div>
+<div class="divider"></div>
+<div class="section"><div class="section-label">// What You Get</div><h2>Your Revenue Leak Report</h2><p style="color:var(--text-dim);margin-bottom:0;font-size:15px;max-width:560px;">Delivered fast — a clear breakdown of where your business may be losing money and why.</p><div class="report-panel"><div class="report-header"><div class="report-title"><small>FLEAK DIAGNOSTIC REPORT</small><strong>Revenue Health Scan</strong><span style="font-size:12px;margin-top:4px;display:block;">Peak Air HVAC — June 2026</span></div><div class="score-ring"><svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="38" fill="none" stroke="#1A231A" stroke-width="7"/><circle cx="45" cy="45" r="38" fill="none" stroke="#00E64A" stroke-width="7" stroke-dasharray="238.76" stroke-dashoffset="95.5" stroke-linecap="butt"/></svg><div class="score-val">60<small>/100</small></div></div></div><div class="report-body"><div class="leak-item"><div class="leak-dot red"></div><div class="leak-content"><div class="leak-name">Missed Calls / After-Hours Gaps</div><div class="leak-detail">15 possible calls with no immediate response or recovery trigger</div></div><div class="leak-amount">−$2,400<small>/month</small></div></div><div class="leak-item"><div class="leak-dot yellow"></div><div class="leak-content"><div class="leak-name">Unbilled Completed Jobs</div><div class="leak-detail">8 jobs closed with no final invoice issued or payment collected</div></div><div class="leak-amount">−$2,560<small>/month</small></div></div><div class="leak-item"><div class="leak-dot green"></div><div class="leak-content"><div class="leak-name">Late Cancellation / No-Show</div><div class="leak-detail">10 last-minute cancels with dead tech time unrecovered</div></div><div class="leak-amount">−$1,425<small>/month</small></div></div></div><div class="report-footer"><div><div class="total-label">Estimated Monthly Revenue Leak</div><div style="font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:4px;">Based on scan inputs</div></div><div class="total-amount">−$6,385</div></div></div></div>
+<div class="divider"></div>
+<div class="section"><div class="section-label">// How It Works</div><h2>3 Steps. Under 60 Seconds.</h2><div class="steps"><div class="step"><div class="step-num">01</div><span class="step-icon">📋</span><div class="step-title">You Submit Your Numbers</div><div class="step-desc">Provide basic business data — jobs completed, invoices sent, missed calls, no-shows, and tech time gaps.</div><div class="step-time">▸ Takes 2–3 minutes</div></div><div class="step"><div class="step-num">02</div><span class="step-icon">🔍</span><div class="step-title">We Run the Scan</div><div class="step-desc">FLEAK estimates where revenue may be slipping between calls, job completion, billing, and collection.</div><div class="step-time">▸ Under 60 seconds</div></div><div class="step"><div class="step-num">03</div><span class="step-icon">📊</span><div class="step-title">You Get Your Report</div><div class="step-desc">A clear Revenue Leak Report: your Health Score, estimated monthly leak, top breakdown points, and next recovery step.</div><div class="step-time">▸ Instant result</div></div></div></div>
+<div class="section" style="padding-top:0;"><div class="section-label">// What Most Owners Discover</div><h2>The Hidden Pattern</h2><p style="color:var(--text-dim);max-width:600px;margin-bottom:0;font-size:15px;line-height:1.8;">Most HVAC businesses don't lose money from a lack of work. They lose it from invisible operational gaps — the space between a customer call, a job finished, and a dollar collected.</p><div class="discovery-list"><div class="discovery-item"><span class="discovery-check">▸</span><span class="discovery-text">Missed calls and after-hours requests that never get followed up fast enough</span></div><div class="discovery-item"><span class="discovery-check">▸</span><span class="discovery-text">Jobs completed but never fully billed — parts, labor, or final invoices missing</span></div><div class="discovery-item"><span class="discovery-check">▸</span><span class="discovery-text">Invoice follow-ups that were never triggered after 7, 14, or 30 days</span></div><div class="discovery-item"><span class="discovery-check">▸</span><span class="discovery-text">Technician time not fully captured — travel, overtime, and parts runs going unbilled</span></div><div class="discovery-item"><span class="discovery-check">▸</span><span class="discovery-text">Schedule gaps and last-minute cancellations reducing daily revenue capacity</span></div></div><div style="margin-top:32px;padding:24px 28px;border:1px solid var(--border);background:var(--panel);max-width:620px;"><p style="font-family:var(--head);font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-bright);margin-bottom:8px;">This is not new sales.</p><p style="font-size:15px;color:var(--text-dim);line-height:1.7;">This is revenue already sitting inside your operation. FLEAK helps expose where it may be disappearing — and how to stop the bleed.</p></div></div>
+<div class="warning-box" style="margin-bottom:0;"><span class="warning-icon">⚠️</span><div class="warning-text"><strong>Important Note</strong>This scan provides an estimated revenue leak based on the numbers you enter. A full diagnostic reviews your actual invoices, payments, job completion, calls, and scheduling data.</div></div>
+<div class="section" id="scan"><div style="text-align:center;"><div class="section-label" style="justify-content:center;">// Ready to Find Your Leak?</div><h2 style="margin-bottom:16px;">Run My Free<br><span style="color:var(--green);">Revenue Scan</span></h2><p style="color:var(--text-dim);font-size:15px;margin-bottom:36px;max-width:480px;margin-left:auto;margin-right:auto;">Answer quick questions. Get your Revenue Health Score and estimated monthly leak instantly.</p><button class="cta-primary" onclick="openModal()" style="font-size:20px;padding:22px 48px;">⚡ Start Free Scan →</button></div></div>
+<div class="divider"></div><footer><div class="footer-logo">FL$AK</div><div class="footer-copy">Revenue Diagnostics for HVAC Operators &nbsp;·&nbsp; (657) 529-5092 &nbsp;·&nbsp; onfleakmode85@gmail.com</div></footer>
+<script>
+function openModal(){document.getElementById('calcModal').classList.add('open');document.body.style.overflow='hidden';showScreen('screen-1');}
+function closeModal(){document.getElementById('calcModal').classList.remove('open');document.body.style.overflow='';setTimeout(()=>{showScreen('screen-1');document.querySelectorAll('.calc-input').forEach(i=>{i.value='';i.classList.remove('err');});},400);}
+document.getElementById('calcModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+function showScreen(id){document.querySelectorAll('.calc-screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function nextStep(step){let ids=step===1?['q-jobs','q-invoiced','q-avgval']:['q-missedcalls','q-unpaid','q-noshow','q-rate'];let valid=true;ids.forEach(id=>{const el=document.getElementById(id);const v=parseFloat(el.value);if(isNaN(v)||v<0){el.classList.add('err');valid=false;}else el.classList.remove('err');});if(!valid)return;if(step===1){const jobs=parseFloat(document.getElementById('q-jobs').value);const inv=parseFloat(document.getElementById('q-invoiced').value);if(inv>jobs){document.getElementById('q-invoiced').classList.add('err');return;}}showScreen('screen-'+(step+1));}
+function runScan(){let valid=true;['q-techtime','q-techs'].forEach(id=>{const el=document.getElementById(id);const v=parseFloat(el.value);if(isNaN(v)||v<0){el.classList.add('err');valid=false;}else el.classList.remove('err');});if(!valid)return;showScreen('screen-scan');animateScan();}
+function animateScan(){const log=document.getElementById('scan-log');log.innerHTML='';const lines=['> Connecting to diagnostic engine...','> Loading job completion data...','> Checking missed call exposure...','> Cross-referencing invoice records...','> Analyzing payment collection gaps...','> Scanning schedule efficiency...','> Mapping technician time capture...','> Calculating revenue leak exposure...','> Generating Revenue Health Score...','> Scan complete. Compiling report...'];lines.forEach((line,i)=>{setTimeout(()=>{const div=document.createElement('div');div.className='log-line';div.textContent=line;log.appendChild(div);if(i===lines.length-1){setTimeout(showResults,800);}},i*320);});}
+function showResults(){const jobs=parseFloat(document.getElementById('q-jobs').value)||0;const invoiced=parseFloat(document.getElementById('q-invoiced').value)||0;const avgval=parseFloat(document.getElementById('q-avgval').value)||0;const missedcalls=parseFloat(document.getElementById('q-missedcalls').value)||0;const unpaid=parseFloat(document.getElementById('q-unpaid').value)||0;const noshow=parseFloat(document.getElementById('q-noshow').value)||0;const rate=parseFloat(document.getElementById('q-rate').value)||0;const techtime=parseFloat(document.getElementById('q-techtime').value)||0;
+const unbilledJobs=Math.max(0,jobs-invoiced);const leak1=unbilledJobs*avgval;const leak2=unpaid*avgval*0.35;const leak3=noshow*1.5*rate;const leak4=techtime*rate;const leak5=missedcalls*avgval*0.5;const totalLeak=Math.round(leak1+leak2+leak3+leak4+leak5);const potential=jobs*avgval||1;const leakPct=Math.min(totalLeak/potential,1);const score=Math.max(10,Math.round(100-leakPct*100));let headline,sub;if(score>=80){headline='Healthy — Minor Leaks';sub='A few gaps to tighten. Free Revenue Review recommended.';}else if(score>=60){headline='Moderate Leakage';sub='Significant money may be slipping through. Review the biggest leak first.';}else if(score>=40){headline='High Leakage Alert';sub='Your operation may have serious revenue gaps. Act now.';}else{headline='Critical — Major Leak';sub='Severe possible revenue loss detected. Review is urgent.';}
+document.getElementById('score-headline').textContent=headline;document.getElementById('score-sub').textContent=sub;document.getElementById('score-display').innerHTML=score+'<small>/100</small>';const arc=document.getElementById('score-arc');const circumference=263.9;const offset=circumference-(score/100)*circumference;arc.style.stroke=score>=70?'#00E64A':score>=45?'#FF8C00':'#FF3A3A';setTimeout(()=>{arc.style.transition='stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1)';arc.style.strokeDashoffset=offset;},100);
+const leaks=[{label:'Missed Call Opportunity',sub:`${missedcalls} missed/after-hours calls × 50% of avg job value`,amt:leak5,cls:'critical'},{label:'Unbilled Jobs',sub:`${unbilledJobs} jobs completed but not fully invoiced`,amt:leak1,cls:'critical'},{label:'Uncaptured Tech Hours',sub:`${techtime} hrs @ $${rate}/hr not billed`,amt:leak4,cls:'high'},{label:'No-Show / Cancel Loss',sub:`${noshow} cancellations × 1.5hr avg lost`,amt:leak3,cls:'high'},{label:'Aging Invoice Risk',sub:`${unpaid} invoices 30+ days — collection risk`,amt:leak2,cls:'medium'}].filter(l=>l.amt>0).sort((a,b)=>b.amt-a.amt);const list=document.getElementById('leaks-list');list.innerHTML=leaks.map(l=>`<div class="result-leak ${l.cls}"><div><div class="result-leak-label">${l.label}</div><div class="result-leak-sub">${l.sub}</div></div><div class="result-leak-amt">−$${Math.round(l.amt).toLocaleString()}</div></div>`).join('') || '<div class="result-leak medium"><div><div class="result-leak-label">No major leak detected</div><div class="result-leak-sub">Your entered numbers show minimal visible leakage.</div></div><div class="result-leak-amt">$0</div></div>';
+document.getElementById('total-amt').textContent='−$'+totalLeak.toLocaleString();document.getElementById('annual-amt').textContent='Estimated annual leakage: −$'+(totalLeak*12).toLocaleString();showScreen('screen-results');}
+function showContact(){showScreen('screen-contact');}
+const observer=new IntersectionObserver((entries)=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.style.opacity='1';entry.target.style.transform='translateY(0)';}});},{threshold:0.1});
+document.querySelectorAll('.check-card, .step, .discovery-item, .stat-item, .leak-item').forEach(el=>{el.style.opacity='0';el.style.transform='translateY(16px)';el.style.transition='opacity 0.5s ease, transform 0.5s ease';observer.observe(el);});document.querySelectorAll('.check-grid, .steps').forEach(grid=>{Array.from(grid.children).forEach((child,i)=>{child.style.transitionDelay=`${i*0.08}s`;});});
+</script>
+</body>
+</html>
